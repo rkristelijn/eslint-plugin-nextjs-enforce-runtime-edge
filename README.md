@@ -1,99 +1,58 @@
-# ESLint Plugin for Next.js on Cloudflare Pages to Enforce Edge Runtime
+# eslint-plugin-nextjs-enforce-runtime-edge
 
-This ESLint plugin enforces the inclusion of export const runtime = 'edge'; for files in the Next.js src/app directory, ensuring compliance with Cloudflare Pages edge runtime.
+ESLint rule for `export const runtime = "edge"` in the Next.js `src/app` directory.
 
-The rule helps to:
- - Warn or error when the declaration is missing.
- - Automatically fix the issue (if configured to run with --fix).
+> **Note:** Next.js documents the Edge runtime as deprecated and advises removing the export
+> ([docs](https://nextjs.org/docs/messages/edge-runtime-deprecated)). Cloudflare's `@cloudflare/next-on-pages` is
+> deprecated as well. The default of this rule therefore **forbids** the export. The original behaviour (require the
+> export on every route) is still available with `{ mode: 'require' }`.
 
 ## Installation
 
-Install the plugin via npm:
+```sh
+npm install -D eslint-plugin-nextjs-enforce-runtime-edge
+```
 
-`npm install -D eslint-plugin-nextjs-enforce-runtime-edge`
+Requires ESLint 9 (flat config).
 
 ## Usage
 
-### Configuration for .cjs
-1.	Import the plugin in your eslint.config.cjs file:
-
 ```js
-const enforceRuntimeEdgeRule = require('eslint-plugin-nextjs-enforce-runtime-edge');
-```
+// eslint.config.mjs
+import enforceRuntimeEdge from 'eslint-plugin-nextjs-enforce-runtime-edge';
 
-
-2.	Add the configuration to your ESLint rules:
-```js
-module.exports = [
-  // Other rules or base configurations...
-
-  // Enforce "runtime = 'edge';" in src/app files
-  {
-    files: ['src/app/**/*.ts', 'src/app/**/*.tsx'],
-    ignores: ['src/app/**/*.test.ts', 'src/app/**/*.test.tsx'],
-    plugins: {
-      'eslint-plugin-nextjs-enforce-runtime-edge': enforceRuntimeEdgeRule,
-    },
-    rules: {
-      'nextjs-enforce-runtime-edge/enforce-runtime-edge': 'error',
-    },
-  },
-
-  // Other rules...
-];
-```
-
-
-### Configuration for .mjs
-
-If you’re using an .mjs setup for your ESLint configuration:
-1.	Import the plugin dynamically:
-
-```ts
-import enforceRuntimeEdgeRule from 'eslint-plugin-nextjs-enforce-runtime-edge';
-```
-
-2.	Add the configuration to your ESLint rules:
-
-```ts
 export default [
-  // Other rules or base configurations...
-
-  // Enforce "runtime = 'edge';" in src/app files
   {
-    files: ['src/app/**/*.ts', 'src/app/**/*.tsx'],
-    ignores: ['src/app/**/*.test.ts', 'src/app/**/*.test.tsx'],
-    plugins: {
-      'eslint-plugin-nextjs-enforce-runtime-edge': enforceRuntimeEdgeRule,
-    },
+    files: ['src/app/**/*.{js,ts,tsx}'],
+    plugins: { 'nextjs-enforce-runtime-edge': enforceRuntimeEdge },
     rules: {
+      // Default: report and remove the deprecated export.
       'nextjs-enforce-runtime-edge/enforce-runtime-edge': 'error',
     },
   },
-
-  // Other rules...
 ];
 ```
 
+For `.cjs`, use `const enforceRuntimeEdge = require('eslint-plugin-nextjs-enforce-runtime-edge');` and
+`module.exports = [...]`.
 
-## Running ESLint
+### Keep the old behaviour (require the export)
 
-After configuring ESLint with the plugin, run the linter as usual:
+Only for projects that still need the Edge runtime on every route, for example with `@cloudflare/next-on-pages`:
 
-`npx eslint . --fix`
+```js
+rules: {
+  'nextjs-enforce-runtime-edge/enforce-runtime-edge': ['error', { mode: 'require' }],
+},
+```
 
-## Auto-Fix Behavior
+Then `npx eslint . --fix` adds `export const runtime = "edge";` where it is missing.
 
-When used with the --fix flag, the plugin automatically adds:
+## Rule details
 
-`export const runtime = 'edge';`
-
-at the appropriate location in the file if it’s missing.
-
-Rule Details
-- Rule name: nextjs-enforce-runtime-edge/enforce-runtime-edge
-- Fixable: Yes, it can automatically add the missing export.
+See [docs/rules/enforce-runtime-edge.md](./docs/rules/enforce-runtime-edge.md) for the modes, the autofix behaviour and
+examples.
 
 ## Contribution
 
-If you’d like to contribute or report issues, feel free to open an issue or PR on the GitHub repository. Contributions are welcome! See the [dev docs](./docs/README.md)
+Open an issue or PR on the GitHub repository. See the [dev docs](./docs/README.md).
