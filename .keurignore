@@ -1,0 +1,3 @@
+# Repo-level rule suppression (keur ADR-035, ADR-043): author name and handle in a public npm package is authorship, not a leak.
+VAULT-PERSONAL
+VAULT-WORK
