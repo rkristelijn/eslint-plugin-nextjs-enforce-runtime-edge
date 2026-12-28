@@ -1,29 +1,44 @@
 # ESLint Plugin for Next.js on Cloudflare Pages to Enforce Edge Runtime
 
-This ESLint plugin enforces the inclusion of export const runtime = 'edge'; for files in the Next.js src/app directory, ensuring compliance with Cloudflare Pages edge runtime.
+> **Legacy.** This plugin is only for projects that still deploy with `@cloudflare/next-on-pages`, where every route needs
+> `export const runtime = 'edge'`. That stack is end of life:
+>
+> - `@cloudflare/next-on-pages` is deprecated and its repository is archived. Cloudflare points to OpenNext and vinext
+>   instead: https://github.com/cloudflare/next-on-pages
+> - Next.js documents the Edge runtime as deprecated and advises removing the export:
+>   https://nextjs.org/docs/messages/edge-runtime-deprecated
+> - OpenNext on Cloudflare runs on the Node.js runtime, so the export has to go when you migrate:
+>   https://opennext.js.org/cloudflare
+>
+> There are no new features planned. Do not add this plugin to a new project.
+
+This ESLint plugin enforces the inclusion of `export const runtime = "edge";` for files in the Next.js `src/app`
+directory, ensuring compliance with the Cloudflare Pages edge runtime.
 
 The rule helps to:
- - Warn or error when the declaration is missing.
- - Automatically fix the issue (if configured to run with --fix).
+
+- Warn or error when the declaration is missing.
+- Automatically fix the issue (if configured to run with `--fix`).
 
 ## Installation
 
-Install the plugin via npm:
+```sh
+npm install -D eslint-plugin-nextjs-enforce-runtime-edge
+```
 
-`npm install -D eslint-plugin-nextjs-enforce-runtime-edge`
+Requires ESLint 9 (flat config).
 
 ## Usage
 
+The plugin key you choose in `plugins` must be the prefix you use in `rules`. Both examples use
+`nextjs-enforce-runtime-edge`.
+
 ### Configuration for .cjs
-1.	Import the plugin in your eslint.config.cjs file:
 
 ```js
-const enforceRuntimeEdgeRule = require('eslint-plugin-nextjs-enforce-runtime-edge');
-```
+// eslint.config.cjs
+const enforceRuntimeEdge = require('eslint-plugin-nextjs-enforce-runtime-edge');
 
-
-2.	Add the configuration to your ESLint rules:
-```js
 module.exports = [
   // Other rules or base configurations...
 
@@ -32,30 +47,21 @@ module.exports = [
     files: ['src/app/**/*.ts', 'src/app/**/*.tsx'],
     ignores: ['src/app/**/*.test.ts', 'src/app/**/*.test.tsx'],
     plugins: {
-      'eslint-plugin-nextjs-enforce-runtime-edge': enforceRuntimeEdgeRule,
+      'nextjs-enforce-runtime-edge': enforceRuntimeEdge,
     },
     rules: {
       'nextjs-enforce-runtime-edge/enforce-runtime-edge': 'error',
     },
   },
-
-  // Other rules...
 ];
 ```
 
-
 ### Configuration for .mjs
 
-If you’re using an .mjs setup for your ESLint configuration:
-1.	Import the plugin dynamically:
+```js
+// eslint.config.mjs
+import enforceRuntimeEdge from 'eslint-plugin-nextjs-enforce-runtime-edge';
 
-```ts
-import enforceRuntimeEdgeRule from 'eslint-plugin-nextjs-enforce-runtime-edge';
-```
-
-2.	Add the configuration to your ESLint rules:
-
-```ts
 export default [
   // Other rules or base configurations...
 
@@ -64,36 +70,41 @@ export default [
     files: ['src/app/**/*.ts', 'src/app/**/*.tsx'],
     ignores: ['src/app/**/*.test.ts', 'src/app/**/*.test.tsx'],
     plugins: {
-      'eslint-plugin-nextjs-enforce-runtime-edge': enforceRuntimeEdgeRule,
+      'nextjs-enforce-runtime-edge': enforceRuntimeEdge,
     },
     rules: {
       'nextjs-enforce-runtime-edge/enforce-runtime-edge': 'error',
     },
   },
-
-  // Other rules...
 ];
 ```
 
+TypeScript files need a TypeScript parser (for example `typescript-eslint`) in your own configuration.
 
 ## Running ESLint
 
-After configuring ESLint with the plugin, run the linter as usual:
+```sh
+npx eslint . --fix
+```
 
-`npx eslint . --fix`
+## Auto-fix behavior
 
-## Auto-Fix Behavior
+With `--fix` the plugin adds `export const runtime = "edge";` (double quotes) after the last import, or before the first
+statement when there are no imports.
 
-When used with the --fix flag, the plugin automatically adds:
+- Fixable: yes
+- Rule name: `nextjs-enforce-runtime-edge/enforce-runtime-edge`
+- Skipped: files with a top-level `"use client"` or `"use server"` directive, and files outside `src/app`.
 
-`export const runtime = 'edge';`
+## Known limitations
 
-at the appropriate location in the file if it’s missing.
+- An empty file or a comment-only file under `src/app` crashes ESLint.
+- If `runtime` is already exported with another value (`'nodejs'`, a template literal, `export { runtime }`, several
+  declarators), the rule still reports it and the autofix adds a second declaration that does not parse.
 
-Rule Details
-- Rule name: nextjs-enforce-runtime-edge/enforce-runtime-edge
-- Fixable: Yes, it can automatically add the missing export.
+Both are fixed in draft pull request #1 of this repository,
+which is kept as a draft because the plugin is legacy.
 
 ## Contribution
 
-If you’d like to contribute or report issues, feel free to open an issue or PR on the GitHub repository. Contributions are welcome! See the [dev docs](./docs/README.md)
+Issues and pull requests are welcome, but see the legacy notice above. See the [dev docs](./docs/README.md).
